@@ -1,0 +1,48 @@
+name: 데이터 갱신과 배포
+
+on:
+  push:
+    branches: [main]
+  schedule:
+    - cron: '7 * * * *'   # 매시 7분(UTC): 실시간 주차현황 기록, 기상청 예보, 공연 일정
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install numpy==2.1.3
+      - name: 실시간 주차현황 기록, 기상청 단기예보, 공연 일정 수집
+        if: github.event_name != 'push'
+        env:
+          KMA_KEY: ${{ secrets.KMA_KEY }}
+        run: python -I tools/fetch_live.py parking weather events
+      - name: site.json 생성
+        run: python -I tools/build_data.py tools/raw tools/seed data
+      - name: 갱신 자료 저장
+        if: github.event_name != 'push'
+        run: |
+          git config user.name "olpark-safeway-bot"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data tools/raw/eventinfo
+          git diff --cached --quiet || git commit -m "데이터 자동 갱신 $(TZ=Asia/Seoul date '+%Y-%m-%d %H:%M')"
+          git push
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: .
+      - id: deployment
+        uses: actions/deploy-pages@v4

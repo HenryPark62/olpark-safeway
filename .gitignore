@@ -1,0 +1,5 @@
+__pycache__/
+*.pyc
+tools/raw/inout_pages/
+.env
+keys*.json
