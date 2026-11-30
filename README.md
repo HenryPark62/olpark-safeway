@@ -16,8 +16,8 @@
 |---|---|---|---|
 | 올림픽공원 차량입출차, 공연, 날씨정보 등 연계 데이터 | 15164822 | 오픈API | 2025년 공연일, 시간대별 관람객 수, 중첩 사례 |
 | 올림픽공원 입출차정보(전체구역) | 15159093 | 오픈API | 2025년 약 241만 건을 30분 단위로 집계, 등급 기준 산정과 검증 |
-| 실시간 주차현황 | 15168686 | 오픈API | 화면 직접 조회, 매시간 기록 |
-| 기상청 단기예보 조회서비스 | 15084084 | 오픈API | 매시간 수집 |
+| 실시간 주차현황 | 15168686 | 오픈API | 화면 직접 조회, 정기 기록 |
+| 기상청 단기예보 조회서비스 | 15084084 | 오픈API | 정기 수집 |
 | 올림픽공원 공연정보 | 3037877 | 오픈API | 공연장 이력 통계 |
 | 올림픽공원 대관정보 | 15015212 | 오픈API | 공연장 이력 통계 |
 | 올림픽공원 및 미사경정공원 유실물 정보 | 15038496 | 오픈API | 방문 카드 유실물 안내 |
@@ -42,8 +42,8 @@
 ```
 index.html, assets/          정적 화면
 data/site.json               화면 데이터 (tools/build_data.py 생성)
-data/weather.json            기상청 단기예보 (매시간 갱신)
-data/parking_log.json        실시간 주차현황 기록 (매시간 갱신, 21일 보관)
+data/weather.json            기상청 단기예보 (정기 갱신)
+data/parking_log.json        실시간 주차현황 기록 (정기 갱신, 21일 보관)
 data/i18n.json               방문 카드 문구 (AI 초벌 번역, 팀 검수 전)
 tools/fetch_kcisa.py         문화 공공데이터광장 오픈API 수집 (키는 환경변수)
 tools/agg_inout.py           2025 입출차정보 집계 -> tools/derived/parking_2025.json
@@ -51,7 +51,7 @@ tools/fetch_live.py          공연 일정, 기상청 예보, 실시간 주차�
 tools/showtime.py            공연 시각 문구 해석
 tools/build_data.py          site.json 생성
 tools/seed/team_settings.json 팀 설정
-.github/workflows/update.yml 매시간 수집, 생성, GitHub Pages 배포
+.github/workflows/update.yml 정기 수집(매시 예약, GitHub 사정에 따라 지연 가능), 생성, GitHub Pages 배포
 ```
 
 ## 다시 만들기

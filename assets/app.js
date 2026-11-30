@@ -252,7 +252,7 @@
   }
 
   function liveBox(id) { return '<div id="' + id + '" class="live-box"><p class="meta">실시간 주차현황을 불러오는 중입니다…</p></div>'; }
-  // 최근 기록(Actions가 매시간 쌓는 data/parking_log.json)에서 같은 시각(±30분) 값 평균
+  // 최근 기록(Actions 정기 실행이 쌓는 data/parking_log.json)에서 같은 시각(±30분) 값 평균
   function logBaseline(now) {
     var rows = (S.plog && S.plog.rows) || [], m = now.getHours() * 60 + now.getMinutes(), td = today(), vals = [];
     rows.forEach(function (r) {
@@ -273,7 +273,7 @@
       var diff = bl ? L.v - bl.avg : null;
       box.innerHTML = '<p><b class="big-num">' + fmtN(L.v) + '대</b> 현재 주차 ' + tag('real', '실시간 주차현황') + '</p>' +
         (bl ? '<p class="meta">최근 며칠 같은 시각(±30분) 기록 ' + bl.n + '회 평균 ' + fmtN(Math.round(bl.avg)) + '대보다 <b>' + (diff >= 0 ? '+' : '') + fmtN(Math.round(diff)) + '대</b>' + (diff >= settings().live_alert_delta ? '. 평소보다 빠르게 차고 있어 혼잡 위험이 높아지고 있습니다.' : '.') + '</p>'
-          : '<p class="meta">비교 기록을 쌓는 중입니다. 매시간 수집한 값이 하루 이상 쌓이면 같은 시각과 비교해 보여 줍니다.</p>') +
+          : '<p class="meta">비교 기록을 쌓는 중입니다. 정기적으로 수집한 값이 하루 이상 쌓이면 같은 시각과 비교해 보여 줍니다.</p>') +
         '<p class="meta">동2문, 남2문, 북2문 주차장 합계 · 조회 ' + pd(now.getHours()) + ':' + pd(now.getMinutes()) + '. 기관 안내대로 장기 주차 차량이 합계에 남을 수 있어 절대값보다 평소 대비 증가 폭을 봅니다.</p>';
     });
   }
