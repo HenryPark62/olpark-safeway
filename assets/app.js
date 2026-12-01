@@ -81,8 +81,9 @@
     return { kind: 'profile', type: cls, occ: p.occ, occ_core: p.occ_core, exit: p.exit, g: g, grade: Math.max.apply(null, g), n: p.n, busy_rate: p.busy_rate, very_rate: p.very_rate };
   }
 
+  // 판정 시간대와 겹치는 구간이 없으면 -1(판정 시간 외)
   function windowGrade(prof, fromMin, toMin) {
-    var g = 0;
+    var g = -1;
     for (var s = 0; s < 48; s++) { var m = s * 30; if (m + 30 > fromMin && m < toMin) g = Math.max(g, prof.g[s]); }
     return g;
   }
@@ -134,7 +135,7 @@
       if (ss[i].venue !== ss[j].venue && ss[i].startMin < ss[j].endMin && ss[j].startMin < ss[i].endMin) timeOverlap = true;
     }
     var small = sessionsOn(d).filter(function (s) { return !s.ev.big; }).length;
-    if (nv >= 2) return { level: 2, n: nv, text: '공연장 ' + nv + '곳 행사 중첩' + (timeOverlap ? ', 공연 시간대 겹침' : '') };
+    if (nv >= 2) return { level: 2, n: nv, time: timeOverlap, text: '공연장 ' + nv + '곳 행사 중첩' + (timeOverlap ? ', 공연 시간대 겹침' : '') };
     if (nv === 1) return { level: 0, n: 1, text: '공연장 1곳' + (small ? ' (중소 공연장 공연 ' + small + '건 별도)' : '') };
     return { level: 0, n: 0, text: small ? '중소 공연장 공연만 있음' : '공연 일정 없음' };
   }
@@ -322,7 +323,7 @@
     var h = '<div class="card"><div class="detail-date">' + fmtDate(d) + (d === today() ? ' <span class="today-t">오늘</span>' : '') + '</div>';
     if (big.length || rec) {
       h += '<div class="status g' + dg.g + '"><span class="status-k">' + (dg.est ? '예상 혼잡도' : '2025년 실제 혼잡도') + '</span><span class="status-v">' + dot(dg.g, dg.est) + GRADE[dg.g] + '</span>' +
-        '<span class="status-s">' + (ov.level === 2 ? '공연장 ' + ov.n + '곳 공연이 겹치는 날' : big.length ? '공연장 1곳 공연' : '큰 공연 없음') + '</span></div>';
+        '<span class="status-s">' + (ov.level === 2 ? '공연장 ' + ov.n + '곳 공연이 겹치는 날' + (ov.time ? ', 공연 시간대도 겹침' : '') : big.length ? '공연장 1곳 공연' : '큰 공연 없음') + '</span></div>';
       if (rec) {
         var ratio = rec.peak.v / Math.max(P.mean_occ[rec.peak.s], 1);
         h += '<div class="kpis"><div><b>' + fmtN(rec.peak.v) + '대</b><span>최고 동시 주차 ' + slotLabel(rec.peak.s) + '</span></div><div><b>' + ratio.toFixed(1) + '배</b><span>같은 시각 평균 대비</span></div>' + (L ? '<div><b>' + fmtN(L.aud_max) + '명</b><span>시간대 최대 관람객</span></div>' : '<div><b>' + fmtN(rec.peak_exit.v) + '대</b><span>최대 시간당 출차</span></div>') + '</div>';
@@ -370,10 +371,10 @@
       '<div class="legend small">' + dot(0) + '보통 ' + dot(1) + '혼잡 ' + dot(2) + '매우 혼잡' + (ses ? '<span class="sep"></span><span class="lg-arr"></span>권장 도착 <span class="lg-show"></span>공연(종료는 추정)' : '') + '</div>';
   }
 
-  function stationRow(st, rec) {
+  function stationRow(st) {
     var lines = st.lines.map(function (l) { var n = l.replace('호선', ''); return '<span class="line-badge l' + n + '" aria-label="' + l + '">' + n + '</span>'; }).join('');
     var main = st.role === '기본 역';
-    return '<li class="st' + (main ? ' st-main' : '') + (rec ? ' st-rec' : '') + '"><span class="st-ln">' + lines + '</span><span class="st-b"><span class="st-n">' + esc(st.name) + (rec ? '<em class="rec">추천</em>' : '') + (main ? '<em class="warn">혼잡 구간</em>' : '') + '</span>' +
+    return '<li class="st' + (main ? ' st-main' : '') + '"><span class="st-ln">' + lines + '</span><span class="st-b"><span class="st-n">' + esc(st.name) + (main ? '<em class="warn">혼잡 구간</em>' : '') + '</span>' +
       '<span class="st-d">' + (st.exit ? esc(st.exit) : '출구 확인 예정') + (st.gate ? ' · ' + esc(st.gate) : st.exit ? '' : ' · 출입문 현장 확인 후 표시') + '</span></span></li>';
   }
 
@@ -398,9 +399,9 @@
       var ov = overlapOn(d);
       h += '<div class="show-head"><div class="sh-date">' + fmtDate(d) + (ov.level === 2 ? ' <span class="ovt inline">겹침 ' + ov.n + '곳</span>' : '') + '</div><h2>' + esc(ses.ev.title_ko) + '</h2><div class="sh-meta">' + esc(ses.venue) + ' · 시작 ' + hhmm(ses.startMin) + (ses.startEst ? '(추정)' : '') + ' · 종료 ' + hhmm(ses.endMin) + '(추정)</div></div>';
       h += '<div class="phases">' +
-        '<div class="ph"><span class="ph-k">공연 전</span><span class="ph-t">' + hhmm(fromMin) + '~' + hhmm(ses.startMin) + '</span><span class="ph-g g' + pre + '">' + dot(pre, est) + GRADE[pre] + '</span></div>' +
-        '<div class="ph"><span class="ph-k">공연 중</span><span class="ph-t">' + hhmm(ses.startMin) + '~' + hhmm(ses.endMin) + '</span><span class="ph-g g' + mid + '">' + dot(mid, est) + GRADE[mid] + '</span></div>' +
-        '<div class="ph"><span class="ph-k">끝난 뒤 귀가</span><span class="ph-t">' + hhmm(ses.endMin) + '~' + hhmm(toMin) + '</span><span class="ph-g g' + post + '">' + dot(post, est) + GRADE[post] + '</span></div></div>';
+        '<div class="ph"><span class="ph-k">공연 전</span><span class="ph-t">' + hhmm(fromMin) + '~' + hhmm(ses.startMin) + '</span><span class="ph-g g' + (pre < 0 ? 'n' : pre) + '">' + dot(pre, est) + (pre < 0 ? '판정 시간 외' : GRADE[pre]) + '</span></div>' +
+        '<div class="ph"><span class="ph-k">공연 중</span><span class="ph-t">' + hhmm(ses.startMin) + '~' + hhmm(ses.endMin) + '</span><span class="ph-g g' + (mid < 0 ? 'n' : mid) + '">' + dot(mid, est) + (mid < 0 ? '판정 시간 외' : GRADE[mid]) + '</span></div>' +
+        '<div class="ph"><span class="ph-k">끝난 뒤 귀가</span><span class="ph-t">' + hhmm(ses.endMin) + '~' + hhmm(toMin) + '</span><span class="ph-g g' + (post < 0 ? 'n' : post) + '">' + dot(post, est) + (post < 0 ? '판정 시간 외' : GRADE[post]) + '</span></div></div>';
       h += '<div class="arrive"><span>권장 도착</span><b>' + hhmm(ses.startMin - arr[0]) + '~' + hhmm(ses.startMin - arr[1]) + '</b><small>시작 ' + arr[1] + '~' + arr[0] + '분 전</small></div>';
     } else {
       h += '<div class="show-head"><div class="sh-date">' + fmtDate(d) + '</div><h2>날짜 전체</h2></div><div class="status g' + prof.grade + '"><span class="status-k">' + (est ? '예상 혼잡도' : '2025년 실제 혼잡도') + '</span><span class="status-v">' + dot(prof.grade, est) + GRADE[prof.grade] + '</span></div>';
@@ -412,9 +413,8 @@
     h += '<p class="note">' + ICON.info + '차량 기록으로 낸 참고 정보입니다. 대중교통과 도보 방문객은 직접 반영하지 않으며 안전 판단 기준이 아닙니다.</p></section>';
     h += '</div><div>';
     h += '<section class="card"><div class="sec-head"><h3>끝나고 이 역으로</h3></div>';
-    if (ses) h += post >= 1 ? '<p class="alert g' + post + '">종료 후 ' + GRADE[post] + '. 병목 구간으로 지적된 올림픽공원역 3번 출구 대신 대체 역을 이용하세요.</p>' : '<p class="alert g0">종료 후 보통. 올림픽공원역을 이용해도 됩니다.</p>';
-    var busyPost = ses ? post >= 1 : prof.grade >= 1;
-    h += '<ul class="stations">' + settings().stations.map(function (st, i) { return stationRow(st, busyPost && i === 1); }).join('') + '</ul>';
+    if (ses) h += post >= 1 ? '<p class="alert g' + post + '">종료 후 ' + GRADE[post] + '. 병목 구간으로 지적된 올림픽공원역 3번 출구 대신 대체 역을 이용하세요.</p>' : post === 0 ? '<p class="alert g0">종료 후 보통 등급입니다. 현장이 붐비면 아래 대체 역을 이용하세요.</p>' : '<p class="muted small">종료 후는 판정 시간대(' + fmtRule() + ') 밖이라 등급을 표시하지 않습니다.</p>';
+    h += '<ul class="stations">' + settings().stations.map(stationRow).join('') + '</ul>';
     h += '<p class="src">역, 출구, 출입문: 자주 묻는 질문정보 대중교통 안내 · 도보 경로와 소요 시간은 현장 확인 후 추가 예정</p></section>';
     h += '<section class="card"><div class="sec-head"><h3>당일 상황</h3></div>' + (d === today() ? liveBox('liveRoute') : '<p class="muted small">실시간 주차현황은 공연 당일에 표시됩니다.</p>') + (weatherLine(d) || '<p class="muted small">날씨는 단기예보 기간(약 4일)에 표시됩니다.</p>') + '</section>';
     if (ses) h += '<a class="cta" href="#/card' + qs({ s: ses.key, lang: S.state.lang || 'en' }) + '">이 공연 외국어 방문 카드 만들기' + ICON.arrow + '</a>';
@@ -621,7 +621,7 @@
       '<div><span>' + esc(tr(lang, 'arrival')) + '</span><b>' + hhmm(ses.startMin - arr[0]) + '–' + hhmm(ses.startMin - arr[1]) + '</b><em>' + esc(tr(lang, 'arrival_basis')) + '</em></div>' +
       '</div><div class="tk-cut" aria-hidden="true"></div>' +
       '<div class="tk-body">' +
-      '<div class="tk-sec"><span class="tk-k">' + esc(tr(lang, 'after')) + '</span><p><span class="ph-g g' + post + '">' + dot(post) + esc(tr(lang, 'grade_' + post)) + '</span></p><p>' + esc(tr(lang, post >= 1 ? 'after_busy' : 'after_normal', { grade: tr(lang, 'grade_' + post) })) + '</p>' +
+      '<div class="tk-sec"><span class="tk-k">' + esc(tr(lang, 'after')) + '</span>' + (post < 0 ? '' : '<p><span class="ph-g g' + post + '">' + dot(post) + esc(tr(lang, 'grade_' + post)) + '</span></p><p>' + esc(tr(lang, post >= 1 ? 'after_busy' : 'after_normal', { grade: tr(lang, 'grade_' + post) })) + '</p>') +
       '<p class="tk-sub">' + esc(tr(lang, 'main_station')) + '</p><p class="tk-k2">' + esc(tr(lang, 'alt_stations')) + '</p><ul><li>' + esc(tr(lang, 'st_mongchon')) + '</li><li>' + esc(tr(lang, 'st_hanseong')) + '</li><li>' + esc(tr(lang, 'st_bangi')) + '</li></ul><p class="tk-sub">' + esc(tr(lang, 'walk_pending')) + '</p></div>' +
       (wx ? '<div class="tk-sec"><span class="tk-k">' + esc(tr(lang, 'weather')) + '</span><p>' + esc(tr(lang, 'weather_text', { tmin: Math.round(wx.tmin), tmax: Math.round(wx.tmax), pop: wx.pop_max })) + '</p></div>' : '') +
       '<div class="tk-sec"><span class="tk-k">' + esc(tr(lang, 'faq')) + '</span><ul><li>' + esc(tr(lang, 'faq_hours')) + '</li><li>' + esc(tr(lang, 'faq_parking')) + '</li><li>' + esc(tr(lang, 'faq_rules')) + '</li></ul></div>' +
