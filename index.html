@@ -2,61 +2,57 @@
 <html lang="ko">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>올팍 세이프웨이 | 공연일 올림픽공원 인파 분산 안내</title>
-<meta name="description" content="공연일 올림픽공원 행사 중첩 위험, 시간대별 혼잡 위험 등급과 대체 역, 다국어 방문 카드, 운영자 점검 화면을 제공하는 공공데이터 활용 웹 서비스">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%231f3a5f'/%3E%3Cpath d='M9 21l5-10 4 7 2-3 3 6' stroke='%23fff' stroke-width='2.4' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
-<link rel="stylesheet" href="assets/style.css">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>올팍 세이프웨이 | 공연일 올림픽공원 혼잡 안내</title>
+<meta name="description" content="올림픽공원 공연이 겹치는 날과 붐비는 시간, 귀가 대체 역, 외국어 방문 카드를 한 화면에서 확인하는 공공데이터 활용 웹 서비스">
+<meta name="theme-color" content="#ffffff">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%231b3c61'/%3E%3Cpath d='M8 21.5l5-10 4 7 2.5-3.5 4 6.5' stroke='%23fff' stroke-width='2.6' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<link rel="stylesheet" href="assets/style.css?v=5">
 </head>
 <body>
 <a class="skip" href="#main">본문 바로가기</a>
-<header class="site-header" id="siteHeader">
-  <div class="wrap header-row">
+<header class="topbar" id="siteHeader">
+  <div class="wrap topbar-row">
     <a class="brand" href="#/calendar" aria-label="올팍 세이프웨이 처음 화면">
       <span class="brand-mark" aria-hidden="true"></span>
-      <span class="brand-text"><strong>올팍 세이프웨이</strong><small>OlPark SafeWay</small></span>
+      <span class="brand-name">올팍 세이프웨이</span>
     </a>
+    <nav class="tabs" aria-label="주요 화면">
+      <a href="#/calendar" data-view="calendar">중첩 캘린더</a>
+      <a href="#/route" data-view="route">혼잡·대체 역</a>
+      <a href="#/card" data-view="card">방문 카드</a>
+      <a href="#/ops" data-view="ops">운영자 점검</a>
+    </nav>
     <a class="data-link" href="#/data">데이터와 기준</a>
   </div>
-  <nav class="wrap steps" aria-label="이용 단계">
-    <a href="#/calendar" data-view="calendar"><b>1</b><span>날짜 선택</span></a>
-    <a href="#/route" data-view="route"><b>2</b><span>혼잡·대체 역</span></a>
-    <a href="#/card" data-view="card"><b>3</b><span>방문 카드</span></a>
-    <a href="#/ops" data-view="ops"><b>4</b><span>운영자 점검</span></a>
-  </nav>
 </header>
 
 <main id="main" class="wrap" tabindex="-1">
-  <details class="howto" id="howto" open>
-    <summary>이용 방법 <span class="muted">(확인 순서)</span></summary>
-    <ol>
-      <li><b>날짜 선택</b> 캘린더에서 날짜를 고릅니다. 처음 화면은 오늘부터 2주 안에 공연장 여러 곳에서 공연이 겹치는 날입니다.</li>
-      <li><b>공연 선택 후 시간대별 혼잡 위험 등급과 대체 역 확인</b> 공연 시작 전과 종료 후의 30분 단위 등급, 귀가 대체 역을 봅니다.</li>
-      <li><b>언어 선택 후 방문 카드 확인</b> 영어, 일본어, 중국어, 태국어 카드를 링크와 QR 코드로 공유합니다.</li>
-      <li><b>운영자 점검 화면에서 행사 중첩일 목록 확인</b> 오늘부터 2주간 중첩일, 등급, 날씨, 사전 점검 항목을 봅니다.</li>
-    </ol>
-    <p class="note">데이터 안내: 공연 일정은 올림픽공원 누리집 일정안내를 매일 가져오고, 혼잡 위험 등급은 한국체육산업개발 2025년 입출차정보(전체구역)와 연계 데이터로 산정합니다. 오늘 날짜에는 실시간 주차현황을, 4일 뒤까지는 기상청 단기예보를 함께 보여 줍니다.</p>
-  </details>
-
-  <section id="view" aria-live="polite"><p class="loading">데이터를 불러오는 중입니다…</p></section>
+  <section id="view" aria-live="polite"><p class="loading">불러오는 중…</p></section>
 </main>
+
+<nav class="bottombar" aria-label="주요 화면">
+  <a href="#/calendar" data-view="calendar"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg><span>캘린더</span></a>
+  <a href="#/route" data-view="route"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 20V12M10 20V6M15 20v-9M20 20v-5"/></svg><span>혼잡·귀가</span></a>
+  <a href="#/card" data-view="card"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6.5h16v4a2 2 0 0 0 0 3v4H4v-4a2 2 0 0 0 0-3z"/></svg><span>방문 카드</span></a>
+  <a href="#/ops" data-view="ops"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5h10M9 12h10M9 19h10"/><path d="M4 5l1 1 2-2M4 12l1 1 2-2M4 19l1 1 2-2"/></svg><span>운영자</span></a>
+</nav>
 
 <footer class="site-footer" id="siteFooter">
   <div class="wrap">
-    <h2>데이터 출처</h2>
-    <ul class="src-list" id="srcList"></ul>
-    <h2>팀 설정 안내</h2>
-    <ul class="team-list">
-      <li>혼잡 위험 등급 산정 규칙(2025년 1~7월 같은 시각 분포의 상위 10%, 상위 3% 경계), 중첩 판정 대상 공연장, 공연장별 평균 소요 시간, 권장 도착 시간대, 대체 역 목록, 사전 점검 항목, 지원 언어는 팀 설정입니다.</li>
-      <li>혼잡 위험 등급은 차량 기록 기반의 간접 지표이며 안전 판단 기준이 아닙니다. 안전요원 배치 등 최종 판단은 기관 운영 담당자가 현장 정보로 결정합니다.</li>
-      <li>이 서비스는 이용자 정보를 수집하지 않으며, 입출차 원자료에는 차량번호 등 개인 식별 항목이 없습니다.</li>
+    <p class="foot-brand"><b>올팍 세이프웨이</b> · 한국체육산업개발(주) 개방 데이터 10종과 기상청 단기예보로 만든 공공데이터 활용 서비스</p>
+    <ul class="foot-notes">
+      <li>혼잡 위험 등급은 2025년 주차 기록으로 낸 참고 정보이며 안전 판단 기준이 아닙니다. 현장 판단은 기관 운영 담당자가 합니다.</li>
+      <li>이용자 정보를 수집하지 않습니다. 입출차 원자료에는 차량번호 등 개인 식별 항목이 없습니다.</li>
     </ul>
+    <details class="foot-src"><summary>데이터 출처 보기</summary><ul class="src-list" id="srcList"></ul></details>
     <p class="muted small" id="buildInfo"></p>
   </div>
 </footer>
 
 <div class="tooltip" id="tooltip" role="status" hidden></div>
 <script src="assets/vendor/qrcode.js"></script>
-<script src="assets/app.js"></script>
+<script src="assets/app.js?v=5"></script>
 </body>
 </html>
