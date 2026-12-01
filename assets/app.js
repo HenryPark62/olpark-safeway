@@ -21,7 +21,7 @@
     { no: 7, name: '한국체육산업개발주식회사_올림픽공원 및 미사경정공원 유실물 정보', id: '15038496', type: '오픈API', use: '방문 카드 유실물 문의 안내', now: '전체 수집, 최근 공지 표시' },
     { no: 8, name: '한국체육산업개발주식회사_영문 공연정보', id: '15149169', type: '파일데이터', use: '방문 카드 영문 제목', now: '제목 대조' },
     { no: 9, name: '한국체육산업개발주식회사_주차장 혼잡도 정보', id: '15164156', type: '파일데이터', use: '등급 기준 대조', now: '2025년 만차 기록일과 서비스 등급 대조' },
-    { no: 10, name: '한국체육산업개발주식회사_자주 묻는 질문정보', id: '15089962', type: '파일데이터', use: '방문 카드 질문 요약, 대체 역 출입문', now: '사용 중' },
+    { no: 10, name: '한국체육산업개발주식회사_자주 묻는 질문정보', id: '15089962', type: '파일데이터', use: '방문 카드 질문 요약, 인근 역 출입문', now: '사용 중' },
     { no: 11, name: '한국체육산업개발주식회사_공연 포스터 정보', id: '15099006', type: '파일데이터', use: '시작 시각을 읽지 못한 공연의 추정 시작 시각', now: '공연장, 요일별 시작 시각 중앙값' },
     { no: '일정', name: '올림픽공원 누리집 공연/행사 일정안내', id: '기관 누리집', type: '웹 목록', use: '앞으로의 공연 일정, 공연장, 시작 시각', now: '매일 자동 수집(2025년 1월 이후)' }
   ];
@@ -222,7 +222,7 @@
     var ratio = rec ? (rec.peak.v / P.mean_occ[rec.peak.s]).toFixed(1) : '';
     return '<section class="hero">' +
       '<div class="hero-main"><h1>공연이 겹치는 날,<br>언제 붐비고 어디로 돌아갈지 먼저 알려 드려요</h1>' +
-      '<p class="lede">올림픽공원 공연 일정과 2025년 입출차 241만 건으로 붐비는 날과 시간, 귀가 대체 역을 안내합니다.</p>' +
+      '<p class="lede">올림픽공원 공연 일정과 2025년 입출차 241만 건으로 붐비는 날과 시간, 귀갓길 인근 역을 안내합니다.</p>' +
       '<ol class="how"><li><b>1</b>날짜 고르기</li><li><b>2</b>몇 시에 붐비는지 확인</li><li><b>3</b>귀가 역과 외국어 카드</li></ol>' +
       (rec ? '<a class="case" href="#/calendar' + qs({ d: DEMO_DATE }) + '"><span class="case-k">2025년 5월 17일 공연장 3곳 동시 공연</span>' +
         '<span class="case-v"><b>' + fmtN(rec.peak.v) + '대</b><small>최고 동시 주차 · 같은 시각 평균의 ' + ratio + '배</small></span>' +
@@ -385,7 +385,7 @@
     S.state.date = d; if (ses) S.state.session = ses.key;
     var prof = dayProfile(d), same = sessionsOn(d), est = prof.kind !== 'history';
     var opts = '<option value="d:' + d + '"' + (ses ? '' : ' selected') + '>날짜 전체</option>' + same.map(function (s) { return '<option value="s:' + s.key + '"' + (ses && ses.key === s.key ? ' selected' : '') + '>' + hhmm(s.startMin) + ' ' + esc(s.ev.title_ko) + ' · ' + esc(s.venue) + '</option>'; }).join('');
-    var h = '<div class="page-head"><h1>시간대별 혼잡과 대체 역</h1><p>공연 전후 몇 시에 붐비는지, 끝나고 어느 역으로 가면 좋은지 확인하세요.</p></div>';
+    var h = '<div class="page-head"><h1>시간대별 혼잡과 인근 역</h1><p>공연 전후 몇 시에 붐비는지, 끝나고 어느 역으로 가면 좋은지 확인하세요.</p></div>';
     h += '<div class="toolbar card"><label class="fld"><span>날짜</span><input type="date" id="routeDate" value="' + d + '"></label><label class="fld grow"><span>공연</span><select id="sesSel">' + opts + '</select></label></div>';
     var fromMin, toMin, pre, mid, post;
     if (ses) {
@@ -413,7 +413,7 @@
     h += '<p class="note">' + ICON.info + '차량 기록으로 낸 참고 정보입니다. 대중교통과 도보 방문객은 직접 반영하지 않으며 안전 판단 기준이 아닙니다.</p></section>';
     h += '</div><div>';
     h += '<section class="card"><div class="sec-head"><h3>끝나고 이 역으로</h3></div>';
-    if (ses) h += post >= 1 ? '<p class="alert g' + post + '">종료 후 ' + GRADE[post] + '. 병목 구간으로 지적된 올림픽공원역 3번 출구 대신 대체 역을 이용하세요.</p>' : post === 0 ? '<p class="alert g0">종료 후 보통 등급입니다. 현장이 붐비면 아래 대체 역을 이용하세요.</p>' : '<p class="muted small">종료 후는 판정 시간대(' + fmtRule() + ') 밖이라 등급을 표시하지 않습니다.</p>';
+    if (ses) h += post >= 1 ? '<p class="alert g' + post + '">종료 후 ' + GRADE[post] + '. 병목 구간으로 지적된 올림픽공원역 3번 출구 대신 인근 역을 이용하세요.</p>' : post === 0 ? '<p class="alert g0">종료 후 보통 등급입니다. 현장이 붐비면 아래 인근 역을 이용하세요.</p>' : '<p class="muted small">종료 후는 판정 시간대(' + fmtRule() + ') 밖이라 등급을 표시하지 않습니다.</p>';
     h += '<ul class="stations">' + settings().stations.map(stationRow).join('') + '</ul>';
     h += '<p class="src">역, 출구, 출입문: 자주 묻는 질문정보 대중교통 안내 · 도보 경로와 소요 시간은 현장 확인 후 추가 예정</p></section>';
     h += '<section class="card"><div class="sec-head"><h3>당일 상황</h3></div>' + (d === today() ? liveBox('liveRoute') : '<p class="muted small">실시간 주차현황은 공연 당일에 표시됩니다.</p>') + (weatherLine(d) || '<p class="muted small">날씨는 단기예보 기간(약 4일)에 표시됩니다.</p>') + '</section>';
@@ -584,7 +584,7 @@
     var tabs = Object.keys(langs).map(function (k) { return '<button type="button" data-lang="' + k + '" aria-pressed="' + (k === lang) + '">' + esc(langs[k].native) + '</button>'; }).join('');
     var list = sessionsOn(ses.date).concat(upcomingBig().filter(function (s) { return s.date !== ses.date; }));
     var opts = list.map(function (s) { return '<option value="' + s.key + '"' + (s.key === ses.key ? ' selected' : '') + '>' + shortDate(s.date) + ' ' + esc(s.ev.title_ko) + '</option>'; }).join('');
-    var h = '<div class="page-head"><h1>외국어 방문 카드</h1><p>공연 일시, 권장 도착 시간, 끝난 뒤 대체 역을 한 장에 담아 링크와 QR로 보냅니다.</p></div>';
+    var h = '<div class="page-head"><h1>외국어 방문 카드</h1><p>공연 일시, 권장 도착 시간, 끝난 뒤 인근 역을 한 장에 담아 링크와 QR로 보냅니다.</p></div>';
     h += '<div class="card-layout"><div class="card-side">';
     h += '<section class="card"><label class="fld"><span>공연</span><select id="cardSes">' + opts + '</select></label>' +
       '<div class="fld"><span>언어</span><div class="seg" role="group" aria-label="카드 언어">' + tabs + '</div></div>' +
@@ -638,7 +638,7 @@
       '<li><b>일시, 장소</b> <a href="' + esc(ev.source.url) + '" target="_blank" rel="noopener">' + esc(ev.source.label) + '</a></li>' +
       '<li><b>시작, 종료</b> ' + esc(ses.startBasis) + ' / ' + esc(ses.endBasis) + '</li>' +
       '<li><b>권장 도착</b> 시작 ' + settings().arrival_before_min[1] + '~' + settings().arrival_before_min[0] + '분 전 · 근거 ' + faqRef('parking_time') + '</li>' +
-      '<li><b>종료 후 등급</b> 종료 추정 시각부터 ' + settings().post_window_h + '시간의 최고 등급(2025년 주차 기록) · 대체 역 ' + faqRef('transit') + '</li>' +
+      '<li><b>종료 후 등급</b> 종료 추정 시각부터 ' + settings().post_window_h + '시간의 최고 등급(2025년 주차 기록) · 인근 역 ' + faqRef('transit') + '</li>' +
       '<li><b>질문 요약, 유실물</b> ' + faqRef('hours') + ', ' + faqRef('parking_fee') + ', ' + faqRef('lost') + ' · 유실물 정보 공지 ' + fmtN(S.data.archive.lost_total) + '건</li>' +
       (weatherOn(ses.date) ? '<li><b>날씨</b> 기상청 단기예보, 발표 ' + esc(S.weather.base) + '</li>' : '') +
       '<li><b>번역</b> 고정 문구 틀에 공연별 항목만 넣음. 생성형 AI 사전 번역 후 팀 검수, 검수 전 언어는 영어 카드로 공유</li></ul>';
@@ -712,7 +712,7 @@
       '<li>앞으로의 공연 규모(관람객 수)는 일정에 없어 예상 등급에 반영하지 못합니다.</li>' +
       '<li>종료 시각은 누리집 관람시간 또는 공연장별 평균 소요 시간을 더한 추정값입니다.</li>' +
       '<li>실시간 주차현황은 장기 주차 차량이 남을 수 있어 등급에 넣지 않고 평소 대비 증가 폭만 보여 줍니다.</li>' +
-      '<li>대체 역 도보 경로와 소요 시간, 방이역 방면 출입문, 공연장별 가까운 출입문은 현장 확인 후 추가합니다.</li>' +
+      '<li>인근 역 도보 경로와 소요 시간, 방이역 방면 출입문, 공연장별 가까운 출입문은 현장 확인 후 추가합니다.</li>' +
       '<li>방문 카드 번역은 팀 검수 전이며, 공유 링크와 QR은 영어 카드로 연결됩니다.</li></ul>' +
       '<h2 style="margin-top:18px">처리 내역</h2><dl class="kv">' +
       '<dt>입출차정보</dt><dd>원자료 ' + fmtN(P.n_raw) + '건 중 중복 ' + fmtN(P.n_dup) + '건, 출차가 입차보다 이른 ' + fmtN(P.n_negative_stay) + '건 제외</dd>' +
